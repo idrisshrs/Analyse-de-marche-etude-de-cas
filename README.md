@@ -4,6 +4,12 @@ Architecture write-up of the work I did as a software development intern at KOBE
 
 This repository contains documentation only. It does not include any source code from the company's application, and nothing here is an operational guide.
 
+![Illustration of the flow, from public data to the signal shown in the app](docs/overview.webp)
+
+*Illustration based on my internship report, not a screenshot of the company's application.*
+
+**How to read this repository:** context, then the four areas of my work, then the limits. There is nothing to install or run.
+
 ## Context
 
 The application was already built when I joined: a React Native mobile app, a Ruby on Rails backend and a PostgreSQL database. I contributed to the existing product. I did not build it, and I do not present it as my own project.
@@ -29,16 +35,14 @@ Design constraint: the service is independent from the application database. Bus
 
 Request flow:
 
-```text
-React Native app  ->  Rails API  ->  FastAPI analysis service
-                          |                    |
-                          |            market data, indicators,
-                          |            RSS analysis
-                          v
-                  formatted response (and storage when needed)
-                          |
-                          v
-                   React Native app
+```mermaid
+flowchart LR
+  A[React Native app] --> B[Rails API]
+  B --> C[FastAPI analysis service]
+  C --> D[(Public market data and RSS feeds)]
+  C -- JSON signal --> B
+  B --> E[(PostgreSQL)]
+  B -- formatted response --> A
 ```
 
 The mobile app never calls the analysis service directly, and the service has no direct access to PostgreSQL. On the app side, I worked on displaying the analysis and on the history of past analyses.
